@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Session 3 — Interactive Worksheet and Feedback | Edulixa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b1724;
+      --bg2: #10263a;
+      --card: #ffffff;
+      --border: #e6eef5;
+      --text: #1f2937;
+      --muted: #5b6b7a;
+      --blue: #1e6ba8;
+      --teal: #5bc0be;
+      --mint: #d6fff2;
+      --lav: #efe8ff;
+      --peach: #ffe9d6;
+      --shadow: 0 14px 34px rgba(15, 23, 42, 0.35);
+      --r: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, "Noto Kufi Arabic", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #1e6ba8 0, #0b1724 45%, #050b10 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 16px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(5, 18, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f5f9ff;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-wrap img {
+      height: 50px;
+      width: auto;
+    }
+
+    .logo-text {
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn,
+    .translate-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(130, 230, 255, 0.9);
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(130, 230, 255, 0.12);
+      color: #e7f8ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    .translate-btn {
+      border-color: rgba(187, 247, 208, 0.95);
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    .btn:hover,
+    .translate-btn:hover {
+      background: rgba(130, 230, 255, 0.92);
+      color: #062130;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .translate-btn:hover {
+      background: rgba(34, 197, 94, 0.96);
+      color: #041214;
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 7% 32px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .session-hero {
+      background: linear-gradient(135deg, var(--teal), var(--mint));
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 18px 18px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .session-hero h1 {
+      margin: 0 0 4px;
+      font-size: clamp(22px, 3vw, 30px);
+      color: #041016;
+      font-weight: 800;
+    }
+
+    .session-subtitle {
+      margin: 0;
+      color: #0b1f2a;
+      font-weight: 600;
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+
+    .session-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(15, 76, 117, 0.25);
+      font-weight: 700;
+      color: #0b1f2a;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .hero-actions .btn-primary {
+      background: #ffe6f3;
+      color: #3b0b2b;
+      border-color: rgba(244, 114, 182, 0.9);
+    }
+
+    .hero-actions .btn-primary:hover {
+      background: #f472b6;
+      color: #fff;
+    }
+
+    .hero-actions small {
+      font-size: 0.75rem;
+      opacity: 0.9;
+      color: #0b1f2a;
+      text-align: right;
+    }
+
+    .panels {
+      margin-top: 8px;
+    }
+
+    details {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      margin: 12px 0;
+      overflow: hidden;
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      padding: 14px 16px;
+      background: linear-gradient(120deg, var(--peach), var(--lav));
+      font-weight: 800;
+      color: #1f364d;
+      font-size: 0.98rem;
+    }
+
+    summary::marker {
+      display: none;
+    }
+
+    .summary-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-chevron {
+      font-size: 1rem;
+      opacity: 0.8;
+      transition: transform 0.2s ease;
+    }
+
+    details[open] .summary-chevron {
+      transform: rotate(90deg);
+    }
+
+    .panel-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 16px 0 16px;
+    }
+
+    .panel-tools .btn {
+      background: #f8fbff;
+      color: #0b1724;
+      border-color: rgba(148, 163, 184, 0.5);
+      box-shadow: none;
+    }
+
+    .panel-tools .btn:hover {
+      background: #0f4c75;
+      color: #f5f9ff;
+      border-color: #0f4c75;
+    }
+
+    .content {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: #f9fbff;
+    }
+
+    .editable {
+      outline: 0;
+      padding: 12px;
+      border: 1px dashed var(--blue);
+      border-radius: 12px;
+      background: #fafdff;
+      min-height: 120px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .editable ul {
+      margin: 0 0 0 1rem;
+      padding: 0;
+    }
+
+    .editable li {
+      margin: 0.25rem 0;
+    }
+
+    .editable.en {
+      direction: ltr;
+      text-align: left;
+    }
+
+    .editable.ar {
+      direction: rtl;
+      text-align: right;
+    }
+
+    .footer {
+      color: #f5f9ff;
+      text-align: center;
+      padding: 16px 7% 18px;
+      font-size: 0.8rem;
+      opacity: 0.85;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(3, 10, 18, 0.95);
+    }
+
+    #toast {
+      position: fixed;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      background: #111827;
+      color: #fff;
+      border-radius: 12px;
+      padding: 8px 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      font-size: 0.8rem;
+      z-index: 999;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .header-actions {
+        align-self: flex-end;
+      }
+      .session-hero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero-actions {
+        align-items: flex-start;
+      }
+      .hero-actions small {
+        text-align: left;
+      }
+    }
+
+    @media print {
+      header,
+      .hero-actions .btn-primary,
+      .translate-btn,
+      .panel-tools,
+      #toast {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      main {
+        padding: 0;
+      }
+      .page {
+        max-width: 100%;
+      }
+      .session-hero {
+        box-shadow: none;
+      }
+      details {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-wrap">
+      <img
+        src="https://github.com/Abeerahmedwafa123/Mental-Math-/blob/main/Edu%20Logo%20White.png?raw=1"
+        alt="Edulixa Logo"
+      />
+      <div class="logo-text" data-en="Edulixa · AI Course" data-ar="إدوليكسا · دورة الذكاء الاصطناعي">
+        Edulixa · AI Course
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="translateToggle" class="translate-btn">عربي</button>
+      <a href="index.html" class="btn" id="backHome"
+         data-en="Back to Home" data-ar="العودة للصفحة الرئيسية">
+        ⬅ Back to Home
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="page">
+      <section class="session-hero">
+        <div>
+          <h1
+            data-en="Session 3 — Interactive Worksheet and Feedback"
+            data-ar="الجلسة ٣ – ورقة عمل تفاعلية وتغذية راجعة"
+          >
+            Session 3 — Interactive Worksheet and Feedback
+          </h1>
+          <p
+            class="session-subtitle"
+            data-en="Arabic right-aligned bullets · English left-aligned bullets · Print to PDF"
+            data-ar="نقاط عربية بمحاذاة يمين · نقاط إنجليزية بمحاذاة يسار · طباعة إلى PDF"
+          >
+            Arabic right-aligned bullets · English left-aligned bullets · Print to PDF
+          </p>
+          <div class="session-badges">
+            <span class="badge"
+              data-en="Bilingual Prompts"
+              data-ar="أوامر ثنائية اللغة">
+              Bilingual Prompts
+            </span>
+            <span class="badge"
+              data-en="Worksheet Design"
+              data-ar="تصميم أوراق عمل">
+              Worksheet Design
+            </span>
+            <span class="badge"
+              data-en="Interactive HTML"
+              data-ar="صفحة HTML تفاعلية">
+              Interactive HTML
+            </span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="printBtn"
+                  data-en="Print / Save PDF"
+                  data-ar="طباعة / حفظ PDF">
+            🖨 Print / Save PDF
+          </button>
+          <small
+            data-en="Tip: Edit the bullets, then copy each panel into ChatGPT or Gemini."
+            data-ar="نصيحة: عدّل النقاط ثم انسخ كل لوحة إلى شات جي بي تي أو جيميني."
+          >
+            Tip: Edit the bullets, then copy each panel into ChatGPT or Gemini.
+          </small>
+        </div>
+      </section>
+
+      <section class="panels">
+        <!-- Panel 1 -->
+        <details open>
+          <summary>
+            <span class="summary-label"
+              data-en="🧭 Prompt for a bilingual worksheet"
+              data-ar="🧭 أمر لعمل ورقة عمل ثنائية اللغة">
+              🧭 Prompt for a bilingual worksheet
+            </span>
+            <span class="summary-chevron">▶</span>
+          </summary>
+          <div class="panel-tools">
+            <button class="btn" data-target="p1" data-action="copy"
+                    data-en="Copy" data-ar="نسخ">
+              📋 Copy
+            </button>
+            <button class="btn" data-target="p1" data-action="reset"
+                    data-en="Reset" data-ar="إعادة التعيين">
+              ↺ Reset
+            </button>
+          </div>
+          <div class="content">
+            <div class="editable en" id="p1" contenteditable="true">
+              <ul>
+                <li class="en">
+                  Role: You are a professional worksheet designer specialized in bilingual (Arabic–English) ESL materials.
+                </li>
+                <li class="en">
+                  Goal: Convert any existing worksheet into a clean bilingual version (AR/EN) with RTL for Arabic and LTR for English.
+                </li>
+                <li class="en">
+                  A4 portrait, 2 cm margins, white background. Arial for Arabic (bold), Calibri for English.
+                </li>
+                <li class="en">
+                  Header: Deep blue bar (#1E6BA8) with centered white title in both languages.
+                </li>
+                <li class="en">
+                  Name/Date/Class row: light blue cells (#EEF5FB), bold labels. Arabic right, English left.
+                </li>
+                <li class="en">
+                  Mirror sections: Arabic on right (Eastern numerals ٠١٢٣٤٥٦٧٨٩), English on left (0–9).
+                </li>
+                <li class="en">
+                  Sections: (A) Multiple Choice x10, (B) Correct the Mistake x10, (C) Short Writing Prompt x1.
+                </li>
+                <li class="en">
+                  Footer: Gray center text (#666): Edulixa Bilingual Grammar — Page 1 of 1.
+                </li>
+                <li class="en">
+                  Export: DOCX + PDF (300 DPI, print-ready).
+                </li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <!-- Panel 2 -->
+        <details>
+          <summary>
+            <span class="summary-label"
+              data-en="📘 Prompt for an Arabic-only worksheet"
+              data-ar="📘 أمر لعمل ورقة عمل باللغة العربية">
+              📘 Prompt for an Arabic-only worksheet
+            </span>
+            <span class="summary-chevron">▶</span>
+          </summary>
+          <div class="panel-tools">
+            <button class="btn" data-target="p2" data-action="copy"
+                    data-en="Copy" data-ar="نسخ">
+              📋 Copy
+            </button>
+            <button class="btn" data-target="p2" data-action="reset"
+                    data-en="Reset" data-ar="إعادة التعيين">
+              ↺ Reset
+            </button>
+          </div>
+          <div class="content">
+            <div class="editable ar" id="p2" contenteditable="true">
+              <ul>
+                <li class="ar">لدور:</li>
+                <li class="ar">
+                  أنت مصمّم أوراق عمل محترف. قم بإنشاء ورقة عمل منسّقة بالكامل باللغة العربية، بخط Arial أسود عريض، وباتجاه RTL، مع استخدام الأرقام العربية الشرقية （٠١٢٣٤٥٦٧٨٩）.
+                </li>
+                <li class="ar">العنوان: المضارع البسيط والمضارع المستمر</li>
+                <li class="ar">
+                  المتطلبات: A4 عمودي، هوامش 2 سم، إطار أزرق #1E6BA8، ترويسة بعنوان أبيض، جدول الاسم/التاريخ/الصف بخلفية #EEF5FB.
+                </li>
+                <li class="ar">
+                  القسم الأول: اختر الإجابة الصحيحة (١٠ أسئلة) — صِغ ١٠ جمل تميّز بين الزمنين.
+                </li>
+                <li class="ar">
+                  القسم الثاني: صحّح الخطأ (١٠ جمل) — سطران للإجابة أسفل كل جملة.
+                </li>
+                <li class="ar">
+                  التذييل: سلسلة قواعد Edulixa | المضارع البسيط والمستمر | الصفحة ١ (رمادي #666).
+                </li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <!-- Panel 3 -->
+        <details>
+          <summary>
+            <span class="summary-label"
+              data-en="📗 English worksheet prompt"
+              data-ar="📗 English Prompt">
+              📗 English worksheet prompt
+            </span>
+            <span class="summary-chevron">▶</span>
+          </summary>
+          <div class="panel-tools">
+            <button class="btn" data-target="p3" data-action="copy"
+                    data-en="Copy" data-ar="نسخ">
+              📋 Copy
+            </button>
+            <button class="btn" data-target="p3" data-action="reset"
+                    data-en="Reset" data-ar="إعادة التعيين">
+              ↺ Reset
+            </button>
+          </div>
+          <div class="content">
+            <div class="editable en" id="p3" contenteditable="true">
+              <ul>
+                <li class="en">Role: Professional ESL worksheet designer.</li>
+                <li class="en">
+                  Goal: Produce an A4 worksheet titled “Present Simple vs. Present Continuous” in Edulixa style.
+                </li>
+                <li class="en">
+                  Page &amp; Fonts: A4 portrait, 2 cm margins, white; Calibri 11 pt body, 22 pt title, 14 pt subtitle.
+                </li>
+                <li class="en">
+                  Colors: Primary #1E6BA8 (deep blue), Accent #5BC0BE (teal).
+                </li>
+                <li class="en">
+                  Header: Full-width deep blue banner with centered white title; subtitle “Grammar Practice Worksheet” in teal.
+                </li>
+                <li class="en">
+                  Top Row: Single-row table for Name / Date / Class; outline #1E6BA8, fill #EEF5FB, bold labels.
+                </li>
+                <li class="en">
+                  Section A (10): Choose the correct answer. Example: She usually ___ (go / goes / is going) to work at 8 a.m.; Listen! The baby ___ (cry / cries / is crying) now; …
+                </li>
+                <li class="en">
+                  Section B (10): Correct the mistake. Provide two aligned ruled lines below each item. Example: He is go to school every morning.
+                </li>
+                <li class="en">
+                  RTF Styles: TitleStyle 22 pt white centered (#1E6BA8); SubtitleStyle 14 pt #5BC0BE centered; SectionHeader 13 pt bold #1E6BA8; QuestionStyle 12 pt, 1.2 spacing.
+                </li>
+                <li class="en">
+                  Rendering: Use shapes for lines/tables; avoid text overlap or floating dashes.
+                </li>
+                <li class="en">
+                  Footer: Gray 10 pt — Edulixa Grammar Series | Present Simple &amp; Continuous | Page 1 of 1.
+                </li>
+                <li class="en">
+                  Export: Output DOCX (styles preserved) + PDF (300 DPI) identical to RTF layout.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <!-- Panel 4 -->
+        <details>
+          <summary>
+            <span class="summary-label"
+              data-en="💻 Turn the worksheet into an interactive page"
+              data-ar="💻 لتحويل ورقة العمل لتفاعلية">
+              💻 Turn the worksheet into an interactive page
+            </span>
+            <span class="summary-chevron">▶</span>
+          </summary>
+          <div class="panel-tools">
+            <button class="btn" data-target="p4" data-action="copy"
+                    data-en="Copy" data-ar="نسخ">
+              📋 Copy
+            </button>
+            <button class="btn" data-target="p4" data-action="reset"
+                    data-en="Reset" data-ar="إعادة التعيين">
+              ↺ Reset
+            </button>
+          </div>
+          <div class="content">
+            <div class="editable" id="p4" contenteditable="true">
+              <ul>
+                <li class="en">turn this worksheet into an interactive Html +Css+ js ( ChatGpt)</li>
+                <li class="ar">حوّل هذه الورقة إلى صفحة تفاعلية HTML + CSS + JS (شات جي بي تي)</li>
+                <li class="ar">حقول تفاعلية: الاسم، التاريخ، الصف.</li>
+                <li class="ar">تصحيح تلقائي، درجة نهائية، وتعليقات فورية تحت كل سؤال.</li>
+                <li class="ar">أزرار: تصحيح، إعادة المحاولة، طباعة/حفظ PDF.</li>
+                <li class="ar">تخطيط متجاوب للهاتف والتابلت.</li>
+                <li class="ar">احتفظ بنفس محتوى الأسئلة، واجعلها تفاعلية فقط.</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast">Copied!</div>
+
+  <footer>
+    <div class="footer"
+         data-en="Edulixa · Prompt Studio · Session 3"
+         data-ar="إدوليكسا · استوديو الأوامر · الجلسة ٣">
+      Edulixa · Prompt Studio · Session 3
+    </div>
+  </footer>
+
+  <script>
+    // --- Print button ---
+    document.getElementById("printBtn").addEventListener("click", function () {
+      window.print();
+    });
+
+    // --- Store defaults for Reset ---
+    const defaults = {};
+    document.querySelectorAll(".editable").forEach((box) => {
+      defaults[box.id] = box.innerHTML;
+    });
+
+    // --- Toast helper ---
+    function showToast(message) {
+      const t = document.getElementById("toast");
+      t.textContent = message || "Copied!";
+      t.style.opacity = "1";
+      setTimeout(() => {
+        t.style.opacity = "0";
+      }, 900);
+    }
+
+    // --- Copy / Reset buttons ---
+    document.querySelectorAll(".panel-tools .btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-target");
+        const action = btn.getAttribute("data-action");
+        const box = document.getElementById(id);
+        if (!box) return;
+
+        if (action === "copy") {
+          const text = box.innerText;
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+              () => showToast("Copied!"),
+              () => fallbackCopy(box)
+            );
+          } else {
+            fallbackCopy(box);
+          }
+        } else if (action === "reset") {
+          box.innerHTML = defaults[id] || "";
+        }
+      });
+    });
+
+    function fallbackCopy(box) {
+      const range = document.createRange();
+      range.selectNodeContents(box);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try {
+        document.execCommand("copy");
+        showToast("Copied!");
+      } catch (e) {
+        console.error(e);
+      }
+      sel.removeAllRanges();
+    }
+
+    // --- Translation toggle (UI only) ---
+    const translateToggle = document.getElementById("translateToggle");
+    const translatableEls = document.querySelectorAll("[data-en][data-ar]");
+    let currentLang = "en";
+
+    function setLanguage(lang) {
+      translatableEls.forEach((el) => {
+        const text = lang === "en" ? el.getAttribute("data-en") : el.getAttribute("data-ar");
+        if (text !== null) {
+          if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+            el.placeholder = text;
+          } else {
+            el.textContent = text;
+          }
+        }
+      });
+
+      document.documentElement.lang = lang === "en" ? "en" : "ar";
+      document.body.dir = lang === "en" ? "ltr" : "rtl";
+
+      translateToggle.textContent = lang === "en" ? "عربي" : "English";
+      currentLang = lang;
+    }
+
+    translateToggle.addEventListener("click", () => {
+      setLanguage(currentLang === "en" ? "ar" : "en");
+    });
+
+    // Initial language
+    setLanguage("en");
+  </script>
+</body>
+</html>
